@@ -8,11 +8,11 @@
 //! use nextgenrs::prelude::*;
 //!
 //! #[tokio::main]
-//! async fn main() -> Result<(), Box<dyn std::error::Error>> {
+//! async fn main() -> std::result::Result<(), Box<dyn std::error::Error>> {
 //!     let token = std::env::var("DISCORD_TOKEN")?;
 //!     
 //!     let mut app = App::new()
-//!         .intents(Intents::all());
+//!         .intents(Intents::ALL);
 //!     
 //!     app.run(&token).await?;
 //!     Ok(())
