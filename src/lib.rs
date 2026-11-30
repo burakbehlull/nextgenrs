@@ -46,11 +46,17 @@ pub mod utils;
 
 /// Commonly used types and traits
 pub mod prelude {
-    pub use crate::builders::{ButtonBuilder, EmbedBuilder, SlashCommandBuilder};
+    pub use crate::builders::{
+        ButtonBuilder, EmbedBuilder, ModalBuilder, SelectMenuBuilder, SelectOption,
+        SlashCommandBuilder, TextInputBuilder,
+    };
     pub use crate::client::App;
     pub use crate::error::{Error, Result};
     pub use crate::gateway::Gateway;
-    pub use crate::handlers::{ButtonHandler, HybridCommand, PrefixCommand, SlashCommand};
+    pub use crate::handlers::{
+        ButtonHandler, HybridCommand, ModalHandler, PrefixCommand, Registry, SelectHandler,
+        SlashCommand,
+    };
     pub use crate::rest::RestClient;
     pub use crate::structures::{Channel, Context, Guild, Interaction, Message, User};
     pub use crate::types::{Intents, Permission};
@@ -71,6 +77,6 @@ mod tests {
     #[test]
     fn version_exists() {
         assert!(!VERSION.is_empty());
-        assert_eq!(VERSION, "0.1.0");
+        assert_eq!(VERSION, "0.2.0");
     }
 }

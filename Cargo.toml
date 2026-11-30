@@ -1,14 +1,14 @@
 [package]
 name = "nextgenrs"
-version = "0.1.0"
-authors = ["Burak <burakbehlull@example.com>"]
+version = "0.2.0"
+authors = ["Burak <burakbehlull@gmail.com>"]
 edition = "2021"
 rust-version = "1.70"
 license = "MIT OR Apache-2.0"
 description = "A simple and powerful Discord bot framework for Rust"
-homepage = "https://nextgenrs.dev"
+homepage = "https://github.com/burakbehlull/nextgenrs"
 repository = "https://github.com/burakbehlull/nextgenrs"
-documentation = "https://docs.rs/nextgenrs"
+documentation = "https://github.com/burakbehlull/nextgenrs"
 readme = "README.md"
 keywords = ["discord", "bot", "framework", "async", "tokio"]
 categories = ["api-bindings", "asynchronous", "web-programming"]

@@ -123,9 +123,171 @@ nextgenrs is designed to be modular and extensible:
 - **Handlers** - Command and interaction handlers
 - **Context** - Unified context for messages and interactions
 
-## 📚 Documentation
+## 📖 Examples
 
-Full documentation is available at [docs.rs/nextgenrs](https://docs.rs/nextgenrs)
+### Slash Command
+
+```rust
+use nextgenrs::prelude::*;
+
+struct PingCommand;
+
+#[async_trait::async_trait]
+impl SlashCommand for PingCommand {
+    fn data(&self) -> SlashCommandBuilder {
+        SlashCommandBuilder::new("ping")
+            .description("Check bot latency")
+    }
+
+    async fn run(&self, ctx: &Context) -> Result<()> {
+        ctx.reply("🏓 Pong!").await?;
+        Ok(())
+    }
+}
+
+#[tokio::main]
+async fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let mut app = App::new()
+        .intents(Intents::GUILDS)
+        .command(PingCommand);
+    
+    app.run(std::env::var("DISCORD_TOKEN")?).await?;
+    Ok(())
+}
+```
+
+### Prefix Command
+
+```rust
+struct HelloCommand;
+
+#[async_trait::async_trait]
+impl PrefixCommand for HelloCommand {
+    fn name(&self) -> &str { "hello" }
+    
+    fn aliases(&self) -> Vec<&str> {
+        vec!["hi", "hey"]
+    }
+
+    async fn run(&self, ctx: &Context, args: Vec<String>) -> Result<()> {
+        let name = args.first().map(|s| s.as_str()).unwrap_or("World");
+        ctx.reply(format!("👋 Hello, {}!", name)).await?;
+        Ok(())
+    }
+}
+
+let mut app = App::new()
+    .intents(Intents::GUILDS | Intents::GUILD_MESSAGES | Intents::MESSAGE_CONTENT)
+    .prefix("!")
+    .prefix_command(HelloCommand);
+```
+
+### Hybrid Command (Works as both slash and prefix)
+
+```rust
+struct InfoCommand;
+
+#[async_trait::async_trait]
+impl HybridCommand for InfoCommand {
+    fn name(&self) -> &str { "info" }
+    fn description(&self) -> &str { "Get bot info" }
+
+    async fn run(&self, ctx: &Context, _args: Vec<String>) -> Result<()> {
+        ctx.reply("🦀 NextGenRS Bot!").await?;
+        Ok(())
+    }
+}
+
+let mut app = App::new()
+    .intents(Intents::GUILDS | Intents::GUILD_MESSAGES | Intents::MESSAGE_CONTENT)
+    .prefix("!")
+    .hybrid_command(InfoCommand); // Works as !info and /info
+```
+
+### Button Handler
+
+```rust
+struct ClickButton;
+
+#[async_trait::async_trait]
+impl ButtonHandler for ClickButton {
+    fn custom_id(&self) -> &str { "click_me" }
+
+    async fn run(&self, ctx: &Context) -> Result<()> {
+        ctx.reply("🎉 Button clicked!").await?;
+        Ok(())
+    }
+}
+
+let mut app = App::new()
+    .intents(Intents::GUILDS)
+    .button(ClickButton);
+```
+
+### Modal Handler
+
+```rust
+struct FeedbackModal;
+
+#[async_trait::async_trait]
+impl ModalHandler for FeedbackModal {
+    fn custom_id(&self) -> &str { "feedback" }
+
+    async fn run(&self, ctx: &Context) -> Result<()> {
+        ctx.reply("📝 Feedback received!").await?;
+        Ok(())
+    }
+}
+
+let mut app = App::new()
+    .intents(Intents::GUILDS)
+    .modal(FeedbackModal);
+```
+
+### Select Menu Handler
+
+```rust
+struct ColorSelect;
+
+#[async_trait::async_trait]
+impl SelectHandler for ColorSelect {
+    fn custom_id(&self) -> &str { "color_select" }
+
+    async fn run(&self, ctx: &Context, values: Vec<String>) -> Result<()> {
+        let color = values.first().unwrap();
+        ctx.reply(format!("🎨 You selected: {}", color)).await?;
+        Ok(())
+    }
+}
+
+let mut app = App::new()
+    .intents(Intents::GUILDS)
+    .select(ColorSelect);
+```
+
+### Full Example
+
+```rust
+#[tokio::main]
+async fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let mut app = App::new()
+        .intents(Intents::GUILDS | Intents::GUILD_MESSAGES | Intents::MESSAGE_CONTENT)
+        .prefix("!")
+        // Commands
+        .command(PingCommand)
+        .prefix_command(HelloCommand)
+        .hybrid_command(InfoCommand)
+        // Interactions
+        .button(ClickButton)
+        .modal(FeedbackModal)
+        .select(ColorSelect);
+    
+    app.run(std::env::var("DISCORD_TOKEN")?).await?;
+    Ok(())
+}
+```
+
+See `examples/` directory for more complete examples!
 
 ## 🤝 Contributing
 
@@ -153,19 +315,38 @@ This project is a Rust port of [discordjs-nextgen](https://github.com/burakbehlu
 
 ## ⚠️ Status
 
-This project is in early development (v0.1.0). API may change between versions.
+This project is in active development (v0.1.0). The core features are now functional!
 
-Current MVP features:
+**✅ Implemented Features:**
 - ✅ Gateway connection
 - ✅ REST API client
-- ✅ Basic structures (User, Guild, Channel, Message)
+- ✅ Basic structures (User, Guild, Channel, Message, Interaction)
 - ✅ Intents and permissions
-- ✅ Event system
-- 🚧 Slash commands (in progress)
-- 🚧 Prefix commands (planned)
-- 🚧 Hybrid commands (planned)
-- 🚧 Buttons and modals (planned)
+- ✅ Event system with handler registry
+- ✅ **Slash commands** - Full support with auto-registration
+- ✅ **Prefix commands** - With aliases support
+- ✅ **Hybrid commands** - Works as both slash and prefix
+- ✅ **Button handlers** - Interactive button components
+- ✅ **Modal handlers** - Form submissions
+- ✅ **Select menu handlers** - String, User, Role, Channel selects
+- ✅ **Command registry system** - Easy command registration
+- ✅ **Context API** - Unified interface for messages and interactions
+
+**🚧 Coming Soon:**
+- Component builders for messages (buttons, selects in messages)
+- Context menu commands
+- Autocomplete handlers
+- Advanced caching
+- Voice support
 
 ---
 
-Made with 🦀 and ❤️ by Burak
+Made with 🦀 and ❤️ by [Burak Behlul](https://github.com/burakbehlull)
+
+## 🚀 Getting Started
+
+Check out:
+- 📖 [Complete Usage Guide](USAGE.md)
+- 💡 [Examples Directory](examples/)
+- 📦 [Crates.io](https://crates.io/crates/nextgenrs)
+- 📚 [API Documentation](https://docs.rs/nextgenrs)

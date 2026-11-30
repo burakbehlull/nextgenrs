@@ -52,6 +52,16 @@ impl SlashCommandBuilder {
         self
     }
 
+    /// Get the command name
+    pub fn name(&self) -> &str {
+        &self.name
+    }
+
+    /// Get the command description
+    pub fn description_text(&self) -> &str {
+        &self.description
+    }
+
     /// Build the command as JSON
     pub fn build(self) -> serde_json::Value {
         serde_json::json!({
